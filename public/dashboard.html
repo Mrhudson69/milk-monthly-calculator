@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Dashboard — Milk Calculator (दूध कैलकुलेटर)</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Header with user info -->
+<div class="header-row no-print">
+  <div>
+    <div class="app-title">🥛 Milk Calculator</div>
+    <div class="user-info" id="userInfo">Loading...</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-lang" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- Print-only header -->
+<header class="print-header-bar" style="display:none">🥛 Milk Calculator (दूध कैलकुलेटर)</header>
+
+<div class="container">
+
+  <div class="print-date" id="printDate"></div>
+  <div class="print-header" id="printUser"></div>
+
+  <!-- Date Picker -->
+  <div class="input-group no-print">
+    <label data-i18n="date">Date (तारीख)</label>
+    <input type="date" id="entryDate">
+  </div>
+
+  <!-- Session Toggle: Morning / Evening -->
+  <div class="session-toggle no-print">
+    <button id="btnMorning" class="active" onclick="setSession('morning')" data-i18n="morning">
+      ☀️ Morning (सुबह)
+    </button>
+    <button id="btnEvening" onclick="setSession('evening')" data-i18n="evening">
+      🌙 Evening (शाम)
+    </button>
+  </div>
+
+  <!-- Quantity Input -->
+  <div class="input-group no-print">
+    <label data-i18n="quantity">Milk Quantity in Liters (दूध मात्रा लीटर)</label>
+    <input type="number" id="qty" inputmode="decimal" step="0.01" placeholder="0.00">
+  </div>
+
+  <!-- Rate Input -->
+  <div class="input-group no-print">
+    <label data-i18n="rate">Rate per Liter ₹ (रेट प्रति लीटर)</label>
+    <input type="number" id="rate" inputmode="decimal" step="0.01" placeholder="0.00">
+  </div>
+
+  <!-- Live Amount Preview -->
+  <div class="amount-preview no-print" id="preview">Amount (राशि): ₹ 0.00</div>
+
+  <!-- Add Entry Button -->
+  <button class="btn-primary no-print" id="btnAdd" onclick="addEntry()" style="margin-bottom:20px">
+    + Add Entry (एंट्री जोड़ें)
+  </button>
+
+  <!-- Date Range Filter -->
+  <div class="filter-section no-print">
+    <div class="filter-label" data-i18n="filterLabel">Filter by Period (अवधि चुनें)</div>
+    <div class="filter-buttons">
+      <button onclick="filterDays(10)" id="f10">10 Days</button>
+      <button onclick="filterDays(20)" id="f20">20 Days</button>
+      <button onclick="filterMonth()" id="fMonth">This Month</button>
+      <button onclick="showCustomFilter()" id="fCustom">Custom</button>
+    </div>
+    <div class="custom-range" id="customRange">
+      <input type="date" id="filterFrom">
+      <input type="date" id="filterTo">
+      <button class="btn-primary" onclick="applyCustomFilter()" style="padding:10px;font-size:14px;width:auto">Go</button>
+    </div>
+  </div>
+
+  <!-- Entries List -->
+  <div class="entries-title">
+    <span data-i18n="entries">Entries (एंट्रियाँ)</span> — <span id="entryCount">0</span>
+  </div>
+
+  <div id="entriesList">
+    <div class="no-entries" data-i18n="noEntries">No entries yet (कोई एंट्री नहीं)</div>
+  </div>
+
+  <!-- Grand Total -->
+  <div class="grand-total-bar">
+    <div class="gt-label" data-i18n="grandTotal">Grand Total (कुल योग)</div>
+    <div class="gt-value">₹ <span id="grandTotal">0.00</span></div>
+    <div class="gt-qty">Total Milk: <span id="totalQty">0.00</span> L</div>
+  </div>
+
+  <!-- Action Buttons: PDF + Share -->
+  <div class="action-btns no-print">
+    <button class="btn-secondary" onclick="downloadPDF()">📄 PDF Download</button>
+    <button class="btn-share" onclick="shareReport()">📤 Share (शेयर)</button>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="/js/firebase-init.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/dashboard.js"></script>
+
+</body>
+</html>

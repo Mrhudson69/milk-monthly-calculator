@@ -1,0 +1,23 @@
+{
+  "appTitle": "दूध कैलकुलेटर",
+  "date": "तारीख",
+  "morning": "☀️ सुबह (Morning)",
+  "evening": "🌙 शाम (Evening)",
+  "quantity": "दूध मात्रा लीटर (Milk Quantity)",
+  "rate": "रेट प्रति लीटर ₹ (Rate per Liter)",
+  "amount": "राशि (Amount)",
+  "addEntry": "+ एंट्री जोड़ें (Add Entry)",
+  "filterLabel": "अवधि चुनें (Filter by Period)",
+  "entries": "एंट्रियाँ (Entries)",
+  "noEntries": "कोई एंट्री नहीं (No entries)",
+  "grandTotal": "कुल योग (Grand Total)",
+  "downloadPdf": "📄 पीडीएफ डाउनलोड",
+  "share": "📤 शेयर करें (Share)",
+  "login": "लॉगिन (Login)",
+  "sendOtp": "OTP भेजें (Send OTP)",
+  "verify": "सत्यापित करें (Verify)",
+  "enterName": "अपना नाम दर्ज करें (Enter Name)",
+  "register": "रजिस्टर करें (Register)",
+  "logout": "लॉग आउट (Logout)",
+  "delete": "हटाएँ (Delete)"
+}

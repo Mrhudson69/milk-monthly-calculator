@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Login — Milk Calculator (दूध कैलकुलेटर)</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header>🥛 Milk Calculator (दूध कैलकुलेटर)</header>
+
+<div class="auth-container">
+
+  <!-- Step 1: Phone Number -->
+  <div id="step-phone" class="step active">
+    <h2>Login (लॉगिन)</h2>
+    <p>Enter your mobile number to get OTP<br>(अपना मोबाइल नंबर दर्ज करें)</p>
+
+    <div class="input-group">
+      <div class="phone-prefix">
+        <span>+91</span>
+        <input type="tel" id="phoneInput" inputmode="numeric" maxlength="10" placeholder="9876543210">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnSendOtp" onclick="sendOTP()" style="margin-top:10px">
+      Send OTP (OTP भेजें)
+    </button>
+  </div>
+
+  <!-- Step 2: OTP Verification -->
+  <div id="step-otp" class="step">
+    <h2>Enter OTP (OTP दर्ज करें)</h2>
+    <p>We sent a 6-digit code to your phone<br>(आपके फोन पर 6 अंकों का कोड भेजा गया)</p>
+
+    <div class="input-group">
+      <input type="tel" id="otpInput" class="otp-input" inputmode="numeric" maxlength="6" placeholder="------">
+    </div>
+
+    <button class="btn-primary" id="btnVerifyOtp" onclick="verifyOTP()" style="margin-top:10px">
+      Verify (सत्यापित करें)
+    </button>
+  </div>
+
+  <div id="msg" class="msg" style="display:none"></div>
+</div>
+
+<div id="recaptcha-container"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="/js/firebase-init.js"></script>
+<script src="/js/auth.js"></script>
+
+</body>
+</html>

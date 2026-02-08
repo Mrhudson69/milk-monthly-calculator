@@ -1,0 +1,23 @@
+{
+  "appTitle": "Milk Calculator",
+  "date": "Date",
+  "morning": "☀️ Morning",
+  "evening": "🌙 Evening",
+  "quantity": "Milk Quantity (Liters)",
+  "rate": "Rate per Liter (₹)",
+  "amount": "Amount",
+  "addEntry": "+ Add Entry",
+  "filterLabel": "Filter by Period",
+  "entries": "Entries",
+  "noEntries": "No entries yet",
+  "grandTotal": "Grand Total",
+  "downloadPdf": "📄 PDF Download",
+  "share": "📤 Share",
+  "login": "Login",
+  "sendOtp": "Send OTP",
+  "verify": "Verify",
+  "enterName": "Enter your name",
+  "register": "Register",
+  "logout": "Logout",
+  "delete": "Delete"
+}
