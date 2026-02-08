@@ -5,23 +5,24 @@ const fs = require('fs');
 const serviceAccountPath = path.join(__dirname, '..', 'serviceAccountKey.json');
 
 if (fs.existsSync(serviceAccountPath)) {
+  // Local development: read from file
   const serviceAccount = require(serviceAccountPath);
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+  });
+} else if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  // Production (Render/Railway): read from environment variable
+  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
   });
 } else {
   console.error('============================================================');
-  console.error('ERROR: serviceAccountKey.json NOT FOUND!');
-  console.error('Firebase Auth WILL NOT WORK without it.');
+  console.error('ERROR: Firebase credentials not found!');
   console.error('');
-  console.error('Steps to fix:');
-  console.error('1. Go to https://console.firebase.google.com');
-  console.error('2. Select your project (milk-app-cd4c3)');
-  console.error('3. Project Settings > Service Accounts');
-  console.error('4. Click "Generate new private key"');
-  console.error('5. Save the file as: serviceAccountKey.json');
-  console.error('   in folder: ' + path.join(__dirname, '..'));
-  console.error('6. Restart the server');
+  console.error('Option A (local): Save serviceAccountKey.json in project root');
+  console.error('Option B (deploy): Set FIREBASE_SERVICE_ACCOUNT env variable');
+  console.error('   with the full JSON content of the service account key');
   console.error('============================================================');
   process.exit(1);
 }
