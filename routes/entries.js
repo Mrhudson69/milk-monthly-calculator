@@ -1,10 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const MilkEntry = require('../models/MilkEntry');
-const authMiddleware = require('../middleware/auth');
-
-// All routes require authentication
-router.use(authMiddleware);
 
 // POST /api/entries — Add a milk entry
 router.post('/', async (req, res) => {
@@ -25,7 +21,6 @@ router.post('/', async (req, res) => {
     const entryDate = new Date(date + 'T00:00:00.000Z');
 
     const entry = await MilkEntry.create({
-      userId: req.user._id,
       date: entryDate,
       session,
       quantity,
@@ -48,7 +43,7 @@ router.post('/', async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const { from, to } = req.query;
-    const filter = { userId: req.user._id };
+    const filter = {};
 
     if (from && to) {
       filter.date = {
@@ -78,7 +73,6 @@ router.get('/today', async (req, res) => {
     const today = new Date();
     const dateStr = today.toISOString().split('T')[0];
     const filter = {
-      userId: req.user._id,
       date: new Date(dateStr + 'T00:00:00.000Z'),
     };
 
@@ -92,7 +86,7 @@ router.get('/today', async (req, res) => {
 // PUT /api/entries/:id — Update an entry
 router.put('/:id', async (req, res) => {
   try {
-    const entry = await MilkEntry.findOne({ _id: req.params.id, userId: req.user._id });
+    const entry = await MilkEntry.findOne({ _id: req.params.id });
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
 
     const { quantity, rate } = req.body;
@@ -110,7 +104,7 @@ router.put('/:id', async (req, res) => {
 // DELETE /api/entries/:id — Delete an entry
 router.delete('/:id', async (req, res) => {
   try {
-    const result = await MilkEntry.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+    const result = await MilkEntry.findOneAndDelete({ _id: req.params.id });
     if (!result) return res.status(404).json({ error: 'Entry not found' });
     res.json({ success: true });
   } catch (err) {

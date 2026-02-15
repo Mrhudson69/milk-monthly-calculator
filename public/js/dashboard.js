@@ -1,27 +1,13 @@
 // ---- State ----
 let currentSession = 'morning';
 let currentFilter = { from: null, to: null };
-let userName = '';
 let entriesData = [];
 
 // ---- Init ----
-firebase.auth().onAuthStateChanged(async (user) => {
-  if (!user) {
-    window.location.href = '/';
-    return;
-  }
-  await loadUserProfile();
+document.addEventListener('DOMContentLoaded', () => {
   setDefaultDate();
   filterMonth(); // Load current month by default
 });
-
-async function loadUserProfile() {
-  const data = await apiFetch('/api/auth/me');
-  if (data) {
-    userName = data.name;
-    document.getElementById('userInfo').textContent = data.name + ' | ' + data.phone;
-  }
-}
 
 function setDefaultDate() {
   const today = new Date().toISOString().split('T')[0];
@@ -49,6 +35,21 @@ function updatePreview() {
 qtyInput.addEventListener('input', updatePreview);
 rateInput.addEventListener('input', updatePreview);
 
+// Allow Enter key to submit entry
+qtyInput.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    rateInput.focus(); // Move to rate input
+  }
+});
+
+rateInput.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addEntry(); // Submit the entry
+  }
+});
+
 // ---- Add Entry ----
 async function addEntry() {
   const date = document.getElementById('entryDate').value;
@@ -69,26 +70,57 @@ async function addEntry() {
   btn.innerHTML = '<span class="spinner"></span> Adding...';
 
   try {
+    console.log('Adding entry:', { date, session: currentSession, quantity, rate });
     const res = await apiFetch('/api/entries', {
       method: 'POST',
       body: JSON.stringify({ date, session: currentSession, quantity, rate }),
     });
 
+    console.log('Response:', res);
+
     if (res && res.error) {
-      alert(res.error);
-    } else {
+      console.error('Error adding entry:', res.error);
+      alert('Error: ' + res.error);
+    } else if (res && res._id) {
       // Clear inputs
       qtyInput.value = '';
       rateInput.value = '';
       updatePreview();
+
+      // Auto-advance to next entry
+      autoAdvanceToNextEntry();
+
       // Reload entries
       await loadEntries();
+
+      // Focus on quantity input for quick entry
+      qtyInput.focus();
+    } else {
+      console.error('Unexpected response:', res);
+      alert('Unexpected response from server');
     }
   } catch (err) {
-    alert('Failed to add entry');
+    console.error('Exception adding entry:', err);
+    alert('Failed to add entry: ' + err.message);
   } finally {
     btn.disabled = false;
     btn.innerHTML = '+ Add Entry (एंट्री जोड़ें)';
+  }
+}
+
+// ---- Auto Advance to Next Entry ----
+function autoAdvanceToNextEntry() {
+  const dateInput = document.getElementById('entryDate');
+  const currentDate = new Date(dateInput.value);
+
+  if (currentSession === 'morning') {
+    // Switch to evening for the same date
+    setSession('evening');
+  } else {
+    // Move to next day and switch to morning
+    currentDate.setDate(currentDate.getDate() + 1);
+    dateInput.value = currentDate.toISOString().split('T')[0];
+    setSession('morning');
   }
 }
 
@@ -221,7 +253,7 @@ function downloadPDF() {
   const dateStr = now.toLocaleDateString('hi-IN', { day: '2-digit', month: 'long', year: 'numeric' })
     + ' | ' + now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('printDate').textContent = 'Date: ' + dateStr;
-  document.getElementById('printUser').textContent = userName + ' | ' + currentFilter.from + ' to ' + currentFilter.to;
+  document.getElementById('printUser').textContent = 'Period: ' + currentFilter.from + ' to ' + currentFilter.to;
 
   // Show print header, hide app header
   document.querySelector('.print-header-bar').style.display = 'block';
@@ -241,7 +273,6 @@ async function shareReport() {
   const period = currentFilter.from + ' to ' + currentFilter.to;
 
   const text = '🥛 Milk Report (दूध रिपोर्ट)\n' +
-    '👤 ' + userName + '\n' +
     '📅 Period: ' + period + '\n' +
     '🥛 Total Milk: ' + totalQty + ' L\n' +
     '💰 Grand Total: ₹' + total + '\n' +
@@ -255,7 +286,7 @@ async function shareReport() {
   if (navigator.share) {
     try {
       await navigator.share({
-        title: 'Milk Report — ' + userName,
+        title: 'Milk Report',
         text: text,
       });
     } catch (err) {
@@ -273,22 +304,3 @@ async function shareReport() {
   }
 }
 
-// ---- Language Toggle ----
-function toggleLang() {
-  const btn = document.getElementById('btnLang');
-  const current = btn.textContent.trim();
-  if (current === 'EN') {
-    btn.textContent = 'HI';
-    // Could load English strings here
-  } else {
-    btn.textContent = 'EN';
-    // Could load Hindi strings here
-  }
-}
-
-// ---- Logout ----
-function logout() {
-  firebase.auth().signOut().then(() => {
-    window.location.href = '/';
-  });
-}
